@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>skibiditock</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#000;color:#fff;overflow:hidden}
+  header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent)}
+  .logo{font-size:22px;font-weight:900;letter-spacing:-1px}
+  .logo span{color:#fe2c55}
+  .logo i{color:#25f4ee;font-style:normal}
+  .upload-btn{background:#fe2c55;color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:700;cursor:pointer}
+  #feed{height:100vh;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory}
+  .post{height:100vh;height:100dvh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:#111}
+  .post video,.post img{width:100%;height:100%;object-fit:cover}
+  .info{position:absolute;left:14px;bottom:90px;right:70px;z-index:5}
+  .user{font-weight:800;font-size:16px;margin-bottom:6px}
+  .caption{font-size:14px;line-height:1.4;opacity:.95}
+  .time{font-size:12px;opacity:.6;margin-top:6px}
+  .actions{position:absolute;right:12px;bottom:100px;display:flex;flex-direction:column;gap:16px;z-index:5}
+  .action-btn{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border:none;color:#fff;font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .action-btn small{font-size:11px;margin-top:2px}
+  .action-btn.liked{background:#fe2c55}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:10}
+  .bottom-nav button{background:none;border:none;color:#fff;font-size:12px;cursor:pointer;opacity:.7}
+  .bottom-nav button.active{opacity:1;font-weight:800}
+  /* Modal */
+  #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;padding:20px;overflow-y:auto}
+  #modal.open{display:block}
+  #modal h2{margin:20px 0 16px}
+  #modal input,#modal textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#1a1a1a;color:#fff;margin-bottom:12px;font-size:15px}
+  #modal button{width:100%;padding:14px;border:none;border-radius:12px;background:#fe2c55;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-top:6px}
+  #modal .close{background:#222}
+  #preview{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:none;margin-bottom:12px}
+  .empty{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">skibidi<span>tock</span><i>.</i></div>
+  <button class="upload-btn" onclick="openModal()">+ Nahrát</button>
+</header>
+
+<div id="feed"></div>
+
+<div class="bottom-nav">
+  <button class="active" onclick="loadFeed()">🏠 Domů</button>
+  <button onclick="openModal()">➕</button>
+  <button onclick="loadFeed()">🔥 Pro tebe</button>
+</div>
+
+<div id="modal">
+  <h2>Nové skibidi video</h2>
+  <input type="file" id="fileInput" accept="video/*,image/*" onchange="previewFile(event)">
+  <video id="preview" controls playsinline></video>
+  <input type="text" id="username" placeholder="Tvoje jméno @...">
+  <textarea id="caption" rows="3" placeholder="Popisek... #skibidi #fyp"></textarea>
+  <button onclick="uploadPost()">Publikovat 🚀</button>
+  <p style="font-size:12px;opacity:.6;text-align:center;margin:10px 0">Post zmizí za 7 dní automaticky</p>
+  <button class="close" onclick="closeModal()">Zavřít</button>
+  <p id="status" style="text-align:center;margin-top:12px"></p>
+</div>
+
+<script>
+  // !!! DOSAĎ SVŮJ PUBLISHABLE KEY, NE SECRET !!!
+  const SUPABASE_URL = "https://oyuoymdidsewxculfqoy.supabase.co";
+  const SUPABASE_KEY = "TVUJ_PUBLISHABLE_PUBLIC_KEY";
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function openModal(){ document.getElementById('modal').classList.add('open'); }
+  function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+  function previewFile(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    const prev = document.getElementById('preview');
+    prev.src = url; prev.style.display = 'block'; prev.play().catch(()=>{});
+  }
+
+  function timeLeft(createdAt){
+    const created = new Date(createdAt).getTime();
+    const diff = Date.now() - created;
+    const days = 7 - Math.floor(diff / (1000*60*60*24));
+    if(days <= 0) return "končí dnes";
+    if(days === 1) return "zbývá 1 den";
+    if(days < 5) return `zbývají ${days} dny`;
+    return `zbývá ${days} dní`;
+  }
+
+  async function loadFeed(){
+    const feed = document.getElementById('feed');
+    const { data, error } = await supabase
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if(error || !data || data.length === 0){
+      feed.innerHTML = `<div class="empty"><div style="font-size:60px">🚽</div><h2>Zatím nic není</h2><p>Buď první, kdo postne skibidi!</p><button class="upload-btn" onclick="openModal()">Nahrát první video</button></div>`;
+      return;
+    }
+
+    feed.innerHTML = data.map(post => {
+      const isVideo = post.media_url && (post.media_url.includes('.mp4') || post.media_url.includes('.webm') || post.media_url.includes('.mov'));
+      const media = isVideo
+        ? `<video src="${post.media_url}" loop muted playsinline onclick="this.paused ? this.play() : this.pause()"></video>`
+        : `<img src="${post.media_url}" alt="">`;
+      return `
+      <div class="post">
+        ${media}
+        <div class="info">
+          <div class="user">@${post.username || 'anonym'}</div>
+          <div class="caption">${post.caption || ''}</div>
+          <div class="time">⏳ ${timeLeft(post.created_at)} • ${new Date(post.created_at).toLocaleDateString('cs-CZ')}</div>
+        </div>
+        <div class="actions">
+          <button class="action-btn" onclick="likeThis(this)">❤️<small>${post.likes || 0}</small></button>
+          <button class="action-btn" onclick="sharePost('${post.id}')">↗️<small>Sdílet</small></button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // autoplay první video
+    const firstVideo = feed.querySelector('video');
+    if(firstVideo) firstVideo.play().catch(()=>{});
+  }
+
+  function likeThis(btn){
+    btn.classList.toggle('liked');
+    const small = btn.querySelector('small');
+    let n = parseInt(small.textContent) || 0;
+    small.textContent = btn.classList.contains('liked') ? n+1 : n-1;
+  }
+
+  function sharePost(id){
+    const url = location.href + '#' + id;
+    navigator.clipboard.writeText(url);
+    alert('Link zkopírován! 🔗');
+  }
+
+  async function uploadPost(){
+    const file = document.getElementById('fileInput').files[0];
+    const username = document.getElementById('username').value.trim() || 'anonym';
+    const caption = document.getElementById('caption').value.trim();
+    const status = document.getElementById('status');
+    if(!file){ status.textContent = 'Vyber nejdřív video / fotku!'; return; }
+
+    status.textContent = 'Nahrávám... ⏳';
+    const fileName = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.-]/g,'');
+    const { error: upErr } = await supabase.storage.from('media').upload(fileName, file);
+    if(upErr){ status.textContent = 'Chyba nahrávání: ' + upErr.message; return; }
+
+    const { data: urlData } = supabase.storage.from('media').getPublicUrl(fileName);
+    const { error: dbErr } = await supabase.from('posts').insert([{
+      username: username,
+      caption: caption,
+      media_url: urlData.publicUrl,
+      likes: 0
+    }]);
+    if(dbErr){ status.textContent = 'Chyba DB: ' + dbErr.message; return; }
+
+    status.textContent = 'Hotovo! 🎉';
+    setTimeout(()=>{ closeModal(); loadFeed(); status.textContent=''; }, 800);
+  }
+
+  loadFeed();
+</script>
+</body>
+</html>
