@@ -5,28 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Skibidi Tock</title>
 <style>
-  *\{box-sizing:border-box} body\{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff}
-  header\{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;z-index:10}
-  header b\{font-size:20px} header b span\{color:#fe2c55}
-  button\{background:#fe2c55;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
-  button.secondary\{background:#222} button.small\{padding:6px 10px;font-size:13px}
-  main\{max-width:520px;margin:0 auto;padding:16px}
-  .card\{background:#1a1a1a;border:1px solid #222;border-radius:14px;padding:14px;margin-bottom:14px}
-  input,textarea\{width:100%;background:#222;border:1px solid #333;color:#fff;padding:12px;border-radius:10px;margin:8px 0;font-size:15px}
-  textarea\{min-height:80px;resize:vertical}
-  .row\{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .muted\{color:#aaa;font-size:13px} .error\{color:#ff5a5a;font-size:14px;min-height:18px} .ok\{color:#25d366;font-size:14px}
-  img,video\{max-width:100%;border-radius:10px;margin-top:10px}
-  .post-user\{font-weight:700} .post-time\{color:#888;font-size:12px}
-  .post-caption\{margin-top:8px;white-space:pre-wrap;font-size:16px;line-height:1.4}
-  .actions\{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-  .badge\{background:#ffd700;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:800;margin-left:6px}
-  .badge-owner\{background:#fe2c55;color:#fff;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:800;margin-left:6px}
-  .comment\{background:#222;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
-  .comment b\{font-size:13px}
-  .hidden\{display:none}
-  .tabs\{display:flex;gap:8px;margin-bottom:12px} .tabs button\{flex:1}
-  .tabs button.active\{background:#fff;color:#000}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0f0f0f;color:#fff}
+  header{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;z-index:10}
+  header b{font-size:20px} header b span{color:#fe2c55}
+  button{background:#fe2c55;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+  button.secondary{background:#222} button.small{padding:6px 10px;font-size:13px}
+  main{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:#1a1a1a;border:1px solid #222;border-radius:14px;padding:14px;margin-bottom:14px}
+  input,textarea{width:100%;background:#222;border:1px solid #333;color:#fff;padding:12px;border-radius:10px;margin:8px 0;font-size:15px}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .muted{color:#aaa;font-size:13px} .error{color:#ff5a5a;font-size:14px;min-height:18px} .ok{color:#25d366;font-size:14px}
+  img,video{max-width:100%;border-radius:10px;margin-top:10px}
+  .post-user{font-weight:700} .post-time{color:#888;font-size:12px}
+  .post-caption{margin-top:8px;white-space:pre-wrap;font-size:16px;line-height:1.4}
+  .actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{background:#ffd700;color:#000;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:800;margin-left:6px}
+  .badge-owner{background:#fe2c55;color:#fff;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:800;margin-left:6px}
+  .comment{background:#222;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+  .comment b{font-size:13px}
+  .hidden{display:none}
+  .tabs{display:flex;gap:8px;margin-bottom:12px} .tabs button{flex:1}
+  .tabs button.active{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -78,15 +78,15 @@ const URL_POST_LIMIT = SUPABASE_URL + "/functions/v1/bright-worker";
 const URL_UPLOAD = SUPABASE_URL + "/functions/v1/swift-endpoint";
 const OWNER_HANDLE = "luky j";
 let currentUser = JSON.parse(localStorage.getItem('skibidi_user') || 'null');
-function switchTab(m)\{
+function switchTab(m){
   document.getElementById('tabLogin').classList.toggle('active', m==='login');
   document.getElementById('tabReg').classList.toggle('active', m==='register');
   document.getElementById('loginForm').classList.toggle('hidden', m!=='login');
   document.getElementById('registerForm').classList.toggle('hidden', m!=='register');
   document.getElementById('authMsg').textContent='';
 }
-function updateUI()\{
-  if(currentUser)\{
+function updateUI(){
+  if(currentUser){
     document.getElementById('authBox').classList.add('hidden');
     document.getElementById('createBox').classList.remove('hidden');
     document.getElementById('logoutBtn').classList.remove('hidden');
@@ -94,7 +94,7 @@ function updateUI()\{
     document.getElementById('adminBadge').classList.toggle('hidden', !currentUser.is_admin);
     document.getElementById('ownerBadge').classList.toggle('hidden', !currentUser.is_owner);
     document.getElementById('adminBan').classList.toggle('hidden', !(currentUser.is_admin || currentUser.is_owner));
-  } else \{
+  } else {
     document.getElementById('authBox').classList.remove('hidden');
     document.getElementById('createBox').classList.add('hidden');
     document.getElementById('logoutBtn').classList.add('hidden');
@@ -104,80 +104,80 @@ function updateUI()\{
     document.getElementById('adminBan').classList.add('hidden');
   }
 }
-function esc(s)\{ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-async function doAuth(action)\{
+function esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function doAuth(action){
   const msg = document.getElementById('authMsg'); msg.className='error'; msg.textContent='';
   const isReg = action==='register';
   const handle = (document.getElementById(isReg?'regHandle':'loginHandle').value||'').trim().replace('@','').toLowerCase();
   const pin = (document.getElementById(isReg?'regPin':'loginPin').value||'').trim();
-  if(!handle || !pin)\{ msg.textContent='Vyplň handle i PIN'; return; }
-  if(pin.length < 6)\{ msg.textContent='PIN musí mít aspoň 6 znaků!'; return; }
+  if(!handle || !pin){ msg.textContent='Vyplň handle i PIN'; return; }
+  if(pin.length < 6){ msg.textContent='PIN musí mít aspoň 6 znaků!'; return; }
   msg.textContent='Spojuje se...';
-  try\{
-    const res = await fetch(URL_AUTH, \{ method:'POST', headers:\{'Content-Type':'application/json'}, body: JSON.stringify(\{action, handle, pin}) });
-    const data = await res.json().catch(()=>(\{}));
-    if(!res.ok)\{ msg.textContent = data.error || ('Chyba: '+res.status); return; }
-    currentUser = \{handle: data.handle || handle, id: data.user_id || data.id, is_admin: data.is_admin || false, is_owner: data.is_owner || handle===OWNER_HANDLE, pin: pin};
+  try{
+    const res = await fetch(URL_AUTH, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action, handle, pin}) });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){ msg.textContent = data.error || ('Chyba: '+res.status); return; }
+    currentUser = {handle: data.handle || handle, id: data.user_id || data.id, is_admin: data.is_admin || false, is_owner: data.is_owner || handle===OWNER_HANDLE, pin: pin};
     localStorage.setItem('skibidi_user', JSON.stringify(currentUser));
     msg.className='ok'; msg.textContent='Vítej @'+handle+'!' + (currentUser.is_owner ? ' 👑 OWNER' : currentUser.is_admin ? ' (ADMIN)' : '');
-    setTimeout(()=>\{ updateUI(); loadFeed(); }, 400);
-  }catch(e)\{ msg.textContent='Nepovedlo se spojit: '+e.message; }
+    setTimeout(()=>{ updateUI(); loadFeed(); }, 400);
+  }catch(e){ msg.textContent='Nepovedlo se spojit: '+e.message; }
 }
-document.getElementById('logoutBtn').onclick = ()=>\{ currentUser=null; localStorage.removeItem('skibidi_user'); updateUI(); loadFeed(); };
-async function checkPostLimit()\{
-  try\{
-    const r = await fetch(URL_POST_LIMIT,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{handle:currentUser?.handle, pin: currentUser?.pin})});
-    const d = await r.json().catch(()=>(\{}));
+document.getElementById('logoutBtn').onclick = ()=>{ currentUser=null; localStorage.removeItem('skibidi_user'); updateUI(); loadFeed(); };
+async function checkPostLimit(){
+  try{
+    const r = await fetch(URL_POST_LIMIT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:currentUser?.handle, pin: currentUser?.pin})});
+    const d = await r.json().catch(()=>({}));
     if(!r.ok && d.error) return d.error;
     return null;
-  }catch\{ return null; }
+  }catch{ return null; }
 }
-async function uploadMedia(file)\{
+async function uploadMedia(file){
   if(!file) return null;
-  if(file.size > 30*1024*1024)\{ throw new Error('Soubor je větší než 30 MB'); }
+  if(file.size > 30*1024*1024){ throw new Error('Soubor je větší než 30 MB'); }
   const fd = new FormData(); fd.append('file', file); fd.append('handle', currentUser.handle); fd.append('pin', currentUser.pin);
-  const r = await fetch(URL_UPLOAD,\{method:'POST',body:fd});
-  const d = await r.json().catch(()=>(\{}));
+  const r = await fetch(URL_UPLOAD,{method:'POST',body:fd});
+  const d = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error||'Upload selhal');
   return d.url || d.public_url || d.image_data || null;
 }
-async function createPost()\{
+async function createPost(){
   if(!currentUser) return alert('Nejdřív se přihlaš');
   const msg=document.getElementById('postMsg'); msg.textContent='';
   const text=document.getElementById('postText').value.trim();
   const file=document.getElementById('mediaFile').files[0];
-  if(!text && !file)\{ msg.textContent='Napiš text nebo vyber fotku/video'; return; }
-  if(text.length > 500)\{ msg.textContent='Post max 500 znaků'; return; }
+  if(!text && !file){ msg.textContent='Napiš text nebo vyber fotku/video'; return; }
+  if(text.length > 500){ msg.textContent='Post max 500 znaků'; return; }
   const limitErr = await checkPostLimit();
-  if(limitErr)\{ msg.textContent=limitErr; return; }
+  if(limitErr){ msg.textContent=limitErr; return; }
   msg.textContent='Publikuji...';
-  try\{
+  try{
     let media_url=null;
-    if(file)\{ media_url=await uploadMedia(file); }
-    const res = await fetch(URL_AUTH, \{ method:'POST', headers:\{'Content-Type':'application/json'}, body: JSON.stringify(\{action:'create_post', handle:currentUser.handle, pin: currentUser.pin, text, caption: text, media_url, image_data: media_url}) });
-    const data = await res.json().catch(()=>(\{}));
-    if(!res.ok)\{ msg.textContent=data.error||('Chyba: '+res.status); return; }
+    if(file){ media_url=await uploadMedia(file); }
+    const res = await fetch(URL_AUTH, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action:'create_post', handle:currentUser.handle, pin: currentUser.pin, text, caption: text, media_url, image_data: media_url}) });
+    const data = await res.json().catch(()=>({}));
+    if(!res.ok){ msg.textContent=data.error||('Chyba: '+res.status); return; }
     document.getElementById('postText').value=''; document.getElementById('mediaFile').value='';
     msg.textContent=''; loadFeed();
-  }catch(e)\{ msg.textContent='Nepovedlo se spojit: '+e.message; }
+  }catch(e){ msg.textContent='Nepovedlo se spojit: '+e.message; }
 }
-async function loadCommentsFor(postId)\{
-  try\{
-    const res = await fetch(URL_AUTH,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{action:'get_comments', post_id: postId})});
-    const data = await res.json().catch(()=>(\{}));
+async function loadCommentsFor(postId){
+  try{
+    const res = await fetch(URL_AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_comments', post_id: postId})});
+    const data = await res.json().catch(()=>({}));
     return data.comments || [];
-  }catch\{ return []; }
+  }catch{ return []; }
 }
-async function loadFeed()\{
+async function loadFeed(){
   const feed=document.getElementById('feed');
   feed.innerHTML='<div class="muted">Načítám...</div>';
-  try\{
-    const res = await fetch(URL_AUTH,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{action:'get_feed'})});
-    const data = await res.json().catch(()=>(\{}));
+  try{
+    const res = await fetch(URL_AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'get_feed'})});
+    const data = await res.json().catch(()=>({}));
     const posts = data.posts || [];
-    if(!posts.length)\{ feed.innerHTML='<div class="card muted">Zatím žádné příspěvky.</div>'; return; }
+    if(!posts.length){ feed.innerHTML='<div class="card muted">Zatím žádné příspěvky.</div>'; return; }
     feed.innerHTML='';
-    for(const p of posts)\{
+    for(const p of posts){
       const div=document.createElement('div'); div.className='card';
       const isOwnerPost = p.is_owner || (p.author||'').toLowerCase()===OWNER_HANDLE;
       const isMine = currentUser && (p.author===currentUser.handle);
@@ -185,68 +185,68 @@ async function loadFeed()\{
       const caption = p.caption || p.text || '';
       const media = p.image_data || p.media_url || '';
       div.innerHTML=`
-        <div class="row" style="justify-content:space-between"><span class="post-user">@$\{esc(p.author||'neznámý')} $\{isOwnerPost ? '<span class="badge-owner">👑 OWNER</span>' : ''}</span><span class="post-time">$\{p.created_at?new Date(p.created_at).toLocaleString('cs-CZ'):''}</span></div>
-        $\{caption ? `<div class="post-caption">$\{esc(caption)}</div>` : ''}
-        $\{media ? (media.startsWith('data:video') || media.includes('.mp4') ? `<video src="$\{media}" controls></video>` : `<img src="$\{media}">`) : ''}
+        <div class="row" style="justify-content:space-between"><span class="post-user">@${esc(p.author||'neznámý')} ${isOwnerPost ? '<span class="badge-owner">👑 OWNER</span>' : ''}</span><span class="post-time">${p.created_at?new Date(p.created_at).toLocaleString('cs-CZ'):''}</span></div>
+        ${caption ? `<div class="post-caption">${esc(caption)}</div>` : ''}
+        ${media ? (media.startsWith('data:video') || media.includes('.mp4') ? `<video src="${media}" controls></video>` : `<img src="${media}">`) : ''}
         <div class="actions">
-          <button class="small secondary" onclick="toggleComment('$\{p.id}')">💬 Komentář</button>
-          $\{canDelete ? `<button class="small" style="background:#333" onclick="deletePost('$\{p.id}')">🗑️ Smazat</button>` : ''}
+          <button class="small secondary" onclick="toggleComment('${p.id}')">💬 Komentář</button>
+          ${canDelete ? `<button class="small" style="background:#333" onclick="deletePost('${p.id}')">🗑️ Smazat</button>` : ''}
         </div>
-        <div id="comment-input-$\{p.id}" class="hidden"><input id="comment-text-$\{p.id}" placeholder="Napiš komentář... max 300" maxlength="300"><button class="small" onclick="sendComment('$\{p.id}')">Odeslat</button></div>
-        <div id="comments-$\{p.id}"></div>
+        <div id="comment-input-${p.id}" class="hidden"><input id="comment-text-${p.id}" placeholder="Napiš komentář... max 300" maxlength="300"><button class="small" onclick="sendComment('${p.id}')">Odeslat</button></div>
+        <div id="comments-${p.id}"></div>
       `;
       feed.appendChild(div);
       const comments = await loadCommentsFor(p.id);
       const box = document.getElementById('comments-'+p.id);
-      if(box && comments.length>0)\{
-        box.innerHTML = comments.map(c=>\{
+      if(box && comments.length>0){
+        box.innerHTML = comments.map(c=>{
           const cOwner = c.is_owner || (c.author||'').toLowerCase()===OWNER_HANDLE;
-          return `<div class="comment"><b>@$\{esc(c.author||'neznámý')} $\{cOwner ? '👑 OWNER' : ''}</b><br>$\{esc(c.text||'')}</div>`;
+          return `<div class="comment"><b>@${esc(c.author||'neznámý')} ${cOwner ? '👑 OWNER' : ''}</b><br>${esc(c.text||'')}</div>`;
         }).join('');
       }
     }
-  }catch(e)\{ feed.innerHTML='<div class="card error">Nepovedlo se načíst feed: '+e.message+'</div>'; }
+  }catch(e){ feed.innerHTML='<div class="card error">Nepovedlo se načíst feed: '+e.message+'</div>'; }
 }
-function toggleComment(postId)\{
+function toggleComment(postId){
   if(!currentUser) return alert('Nejdřív se přihlaš');
   const el=document.getElementById('comment-input-'+postId);
   if(el) el.classList.toggle('hidden');
 }
-async function sendComment(postId)\{
+async function sendComment(postId){
   if(!currentUser) return alert('Nejdřív se přihlaš');
   const text=document.getElementById('comment-text-'+postId).value.trim(); if(!text) return;
   if(text.length > 300) return alert('Komentář max 300 znaků');
-  try\{
-    const lim=await fetch(URL_COMMENT_LIMIT,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{handle:currentUser.handle, pin: currentUser.pin, post_id:postId})});
-    const limD=await lim.json().catch(()=>(\{}));
+  try{
+    const lim=await fetch(URL_COMMENT_LIMIT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handle:currentUser.handle, pin: currentUser.pin, post_id:postId})});
+    const limD=await lim.json().catch(()=>({}));
     if(!lim.ok && limD.error) return alert(limD.error);
-    const r=await fetch(URL_AUTH,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{action:'comment', post_id:postId, handle:currentUser.handle, pin: currentUser.pin, text})});
-    const d=await r.json().catch(()=>(\{}));
+    const r=await fetch(URL_AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'comment', post_id:postId, handle:currentUser.handle, pin: currentUser.pin, text})});
+    const d=await r.json().catch(()=>({}));
     if(!r.ok) return alert(d.error||'Komentář selhal');
     loadFeed();
-  }catch(e)\{ alert(e.message); }
+  }catch(e){ alert(e.message); }
 }
-async function deletePost(postId)\{
+async function deletePost(postId){
   if(!confirm('Opravdu smazat?')) return;
-  try\{
-    const r=await fetch(URL_DELETE,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{post_id:postId, handle:currentUser.handle, pin: currentUser.pin})});
-    const d=await r.json().catch(()=>(\{}));
+  try{
+    const r=await fetch(URL_DELETE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({post_id:postId, handle:currentUser.handle, pin: currentUser.pin})});
+    const d=await r.json().catch(()=>({}));
     if(!r.ok) return alert(d.error||'Smazání selhalo');
     loadFeed();
-  }catch(e)\{ alert(e.message); }
+  }catch(e){ alert(e.message); }
 }
-async function banUser()\{
+async function banUser(){
   const target = document.getElementById('banHandle').value.trim(); if(!target) return alert('Napiš handle');
   if(!confirm('Zabanovat @'+target+' a smazat mu všechny posty?')) return;
-  const r = await fetch(URL_AUTH,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{action:'ban_user', handle:currentUser.handle, pin:currentUser.pin, target_handle:target})});
-  const d = await r.json().catch(()=>(\{}));
+  const r = await fetch(URL_AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'ban_user', handle:currentUser.handle, pin:currentUser.pin, target_handle:target})});
+  const d = await r.json().catch(()=>({}));
   if(!r.ok) return alert(d.error||'Ban selhal');
   document.getElementById('banMsg').textContent='Zabanováno @'+target; loadFeed();
 }
-async function unbanUser()\{
+async function unbanUser(){
   const target = document.getElementById('banHandle').value.trim(); if(!target) return alert('Napiš handle');
-  const r = await fetch(URL_AUTH,\{method:'POST',headers:\{'Content-Type':'application/json'},body:JSON.stringify(\{action:'unban_user', handle:currentUser.handle, pin:currentUser.pin, target_handle:target})});
-  const d = await r.json().catch(()=>(\{}));
+  const r = await fetch(URL_AUTH,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unban_user', handle:currentUser.handle, pin:currentUser.pin, target_handle:target})});
+  const d = await r.json().catch(()=>({}));
   if(!r.ok) return alert(d.error||'Unban selhal');
   document.getElementById('banMsg').textContent='Odbanováno @'+target;
 }
